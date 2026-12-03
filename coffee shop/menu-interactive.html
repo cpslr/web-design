@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coffee Haven – Menu</title>
+<style>
+  :root {
+    --bg: #f4f5f2;
+    --surface: #ffffff;
+    --ink: #14181c;
+    --muted: #6b726f;
+    --line: #dfe2dd;
+    --accent: #2f4bff;
+    --accent-ink: #ffffff;
+    --tint: #e9e2d6;
+  }
+  :root[data-theme="dark"] {
+    --bg: #101214;
+    --surface: #181b1e;
+    --ink: #eceee9;
+    --muted: #8b928e;
+    --line: #2a2f33;
+    --accent: #7d8fff;
+    --accent-ink: #0b0d14;
+    --tint: #2b2822;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    padding: 0 1.5rem 8rem;
+    transition: background .3s, color .3s;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  main { max-width: 680px; margin: 0 auto; }
+
+  /* Top bar */
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 0; }
+  .brand { font-family: Georgia, "Iowan Old Style", serif; font-size: 1.15rem; }
+  .theme {
+    width: 2.25rem; height: 2.25rem; border-radius: 50%;
+    border: 1px solid var(--line); display: grid; place-items: center;
+  }
+
+  /* Hero */
+  .hero { padding: 3.5rem 0 2.5rem; }
+  .hero h1 {
+    font-family: Georgia, "Iowan Old Style", serif;
+    font-weight: 400;
+    font-size: clamp(2.6rem, 9vw, 4.6rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .hero p { color: var(--muted); margin-top: 1rem; max-width: 34ch; }
+
+  /* Controls */
+  .controls {
+    position: sticky; top: 0; z-index: 5;
+    background: var(--bg);
+    padding: .9rem 0;
+    border-bottom: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: .75rem;
+  }
+  .search {
+    width: 100%; padding: .7rem 1rem;
+    background: var(--surface); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 999px;
+    font: inherit; font-size: .95rem;
+  }
+  .search::placeholder { color: var(--muted); }
+  .tabs { display: flex; gap: .5rem; overflow-x: auto; scrollbar-width: none; }
+  .tab {
+    padding: .4rem 1rem; border-radius: 999px; white-space: nowrap;
+    border: 1px solid var(--line); font-size: .9rem; color: var(--muted);
+    transition: all .2s;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  /* Items */
+  .group { margin-top: 2.5rem; }
+  .group h2 {
+    font-family: Georgia, "Iowan Old Style", serif;
+    font-weight: 400; font-size: 1.6rem; letter-spacing: -0.01em;
+    margin-bottom: .5rem;
+  }
+  .item {
+    display: grid; grid-template-columns: 1fr auto; gap: .25rem 1.5rem;
+    align-items: center;
+    padding: 1.1rem 0; border-bottom: 1px solid var(--line);
+  }
+  .item h3 { font-size: 1.05rem; font-weight: 500; display: flex; gap: .6rem; align-items: center; }
+  .badge {
+    font-size: .7rem; padding: .1rem .5rem; border-radius: 999px;
+    background: var(--tint); color: var(--ink); font-weight: 400;
+  }
+  .desc { grid-column: 1; color: var(--muted); font-size: .88rem; max-width: 44ch; }
+  .buy { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: .9rem; }
+  .price { font-variant-numeric: tabular-nums; }
+  .add {
+    width: 2.25rem; height: 2.25rem; border-radius: 50%;
+    border: 1px solid var(--ink); font-size: 1.15rem; line-height: 1;
+    transition: background .2s, color .2s, transform .15s;
+  }
+  .add:hover { background: var(--ink); color: var(--bg); }
+  .add:active { transform: scale(.9); }
+  .stepper {
+    display: flex; align-items: center; gap: .6rem;
+    background: var(--accent); color: var(--accent-ink);
+    border-radius: 999px; padding: .2rem;
+  }
+  .stepper button {
+    width: 1.9rem; height: 1.9rem; border-radius: 50%; font-size: 1.1rem;
+  }
+  .stepper button:hover { background: rgba(255,255,255,.18); }
+  .stepper span { min-width: 1ch; text-align: center; font-variant-numeric: tabular-nums; }
+  .empty { padding: 3rem 0; color: var(--muted); }
+
+  /* Cart bar */
+  .bar {
+    position: fixed; left: 50%; bottom: 1.25rem;
+    transform: translate(-50%, 160%);
+    width: min(calc(100% - 3rem), 560px);
+    display: flex; justify-content: space-between; align-items: center;
+    padding: .9rem 1.25rem; border-radius: 999px;
+    background: var(--accent); color: var(--accent-ink);
+    transition: transform .4s cubic-bezier(.2,.8,.2,1);
+    z-index: 10;
+  }
+  .bar.show { transform: translate(-50%, 0); }
+  .bar.bump { animation: bump .3s; }
+  @keyframes bump { 50% { transform: translate(-50%, -6px); } }
+  .bar strong { font-variant-numeric: tabular-nums; }
+
+  /* Drawer */
+  .scrim {
+    position: fixed; inset: 0; background: rgba(0,0,0,.4);
+    opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 20;
+  }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; right: 0; top: 0; bottom: 0; width: min(100%, 400px);
+    background: var(--surface); z-index: 30;
+    transform: translateX(100%); transition: transform .35s cubic-bezier(.2,.8,.2,1);
+    display: flex; flex-direction: column; padding: 1.5rem;
+  }
+  .drawer.open { transform: none; }
+  .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  .drawer-head h2 { font-family: Georgia, serif; font-weight: 400; font-size: 1.5rem; }
+  .lines { flex: 1; overflow-y: auto; }
+  .line {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: .8rem 0; border-bottom: 1px solid var(--line); gap: 1rem;
+  }
+  .line .stepper { background: var(--tint); color: var(--ink); }
+  .line .stepper button:hover { background: var(--line); }
+  .total { display: flex; justify-content: space-between; font-size: 1.15rem; padding: 1.25rem 0 1rem; }
+  .order {
+    width: 100%; padding: .95rem; border-radius: 999px;
+    background: var(--accent); color: var(--accent-ink); font-weight: 500;
+  }
+  .order:disabled { opacity: .4; cursor: default; }
+  .clear { margin-top: .75rem; color: var(--muted); font-size: .85rem; align-self: center; }
+  .done { text-align: center; padding: 3rem 0; }
+  .done h3 { font-family: Georgia, serif; font-weight: 400; font-size: 1.6rem; margin-bottom: .5rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <span class="brand">Coffee Haven</span>
+    <button class="theme" id="theme" aria-label="Toggle dark mode">◐</button>
+  </div>
+
+  <section class="hero">
+    <h1>Good coffee,<br>no fuss.</h1>
+    <p>Pick what you like, tap to add, and we’ll have it ready at the counter.</p>
+  </section>
+
+  <div class="controls">
+    <input class="search" id="search" type="search" placeholder="Search the menu" aria-label="Search the menu">
+    <div class="tabs" id="tabs" role="group" aria-label="Categories"></div>
+  </div>
+
+  <div id="menu"></div>
+</main>
+
+<button class="bar" id="bar" aria-label="Open order">
+  <span id="barCount">0 items</span>
+  <strong id="barTotal">$0.00</strong>
+</button>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Your order" aria-hidden="true">
+  <div class="drawer-head">
+    <h2>Your order</h2>
+    <button id="close" aria-label="Close order">✕</button>
+  </div>
+  <div class="lines" id="lines"></div>
+  <div class="total"><span>Total</span><strong id="total">$0.00</strong></div>
+  <button class="order" id="order">Place order</button>
+  <button class="clear" id="clear">Clear order</button>
+</aside>
+
+<script>
+const ITEMS = [
+  { id: 1,  cat: "Espresso", name: "Espresso",       price: 3.00, desc: "Double shot, syrupy and bright." },
+  { id: 2,  cat: "Espresso", name: "Americano",      price: 3.50, desc: "Espresso lengthened with hot water." },
+  { id: 3,  cat: "Espresso", name: "Cortado",        price: 4.00, desc: "Equal parts espresso and warm milk.", tag: "Popular" },
+  { id: 4,  cat: "Espresso", name: "Flat white",     price: 4.50, desc: "Velvety microfoam over a double shot." },
+  { id: 5,  cat: "Espresso", name: "Cappuccino",     price: 4.50, desc: "Espresso, steamed milk, thick foam." },
+  { id: 6,  cat: "Espresso", name: "Latte",          price: 5.00, desc: "Smooth and mellow. Add vanilla or caramel." },
+  { id: 7,  cat: "Cold",     name: "Cold brew",      price: 4.50, desc: "Steeped 18 hours, served over ice.", tag: "Popular" },
+  { id: 8,  cat: "Cold",     name: "Iced latte",     price: 5.00, desc: "Espresso and cold milk over ice." },
+  { id: 9,  cat: "Cold",     name: "Iced americano", price: 4.00, desc: "Crisp and clean, no milk." },
+  { id: 10, cat: "Cold",     name: "Tonic espresso", price: 5.00, desc: "Espresso poured over sparkling tonic.", tag: "New" },
+  { id: 11, cat: "Pastries", name: "Butter croissant",  price: 3.50, desc: "Baked every morning. Flaky and golden." },
+  { id: 12, cat: "Pastries", name: "Almond croissant",  price: 4.00, desc: "Filled with frangipane, dusted with sugar." },
+  { id: 13, cat: "Pastries", name: "Cinnamon roll",     price: 4.00, desc: "Soft, warm, with cream cheese glaze." },
+  { id: 14, cat: "Pastries", name: "Blueberry muffin",  price: 3.50, desc: "Loaded with berries, crisp on top." }
+];
+const CATS = ["All", ...new Set(ITEMS.map(i => i.cat))];
+
+const $ = id => document.getElementById(id);
+const money = n => "$" + n.toFixed(2);
+let cart = {};
+let cat = "All";
+let query = "";
+
+// Safe storage (may be unavailable)
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} }
+};
+try { cart = JSON.parse(store.get("ch-cart") || "{}") || {}; } catch { cart = {}; }
+
+// Theme
+const root = document.documentElement;
+const savedTheme = store.get("ch-theme");
+if (savedTheme) root.dataset.theme = savedTheme;
+else if (matchMedia("(prefers-color-scheme: dark)").matches) root.dataset.theme = "dark";
+$("theme").onclick = () => {
+  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  store.set("ch-theme", root.dataset.theme);
+};
+
+// Tabs
+function renderTabs() {
+  $("tabs").innerHTML = CATS.map(c =>
+    `<button class="tab" data-cat="${c}" aria-pressed="${c === cat}">${c}</button>`).join("");
+}
+$("tabs").onclick = e => {
+  const b = e.target.closest(".tab");
+  if (!b) return;
+  cat = b.dataset.cat;
+  renderTabs();
+  renderMenu();
+};
+$("search").oninput = e => { query = e.target.value.trim().toLowerCase(); renderMenu(); };
+
+// Menu
+function buyControls(i) {
+  const q = cart[i.id] || 0;
+  return q
+    ? `<div class="stepper"><button data-act="dec" data-id="${i.id}" aria-label="Remove one ${i.name}">−</button><span>${q}</span><button data-act="inc" data-id="${i.id}" aria-label="Add one ${i.name}">+</button></div>`
+    : `<button class="add" data-act="inc" data-id="${i.id}" aria-label="Add ${i.name}">+</button>`;
+}
+function renderMenu() {
+  const list = ITEMS.filter(i =>
+    (cat === "All" || i.cat === cat) &&
+    (!query || (i.name + " " + i.desc).toLowerCase().includes(query)));
+  if (!list.length) { $("menu").innerHTML = `<p class="empty">Nothing matches “${query.replace(/[<>&]/g, "")}”. Try another word.</p>`; return; }
+  const groups = [...new Set(list.map(i => i.cat))];
+  $("menu").innerHTML = groups.map(g => `
+    <section class="group">
+      <h2>${g}</h2>
+      ${list.filter(i => i.cat === g).map(i => `
+        <article class="item">
+          <h3>${i.name}${i.tag ? `<span class="badge">${i.tag}</span>` : ""}</h3>
+          <p class="desc">${i.desc}</p>
+          <div class="buy"><span class="price">${money(i.price)}</span>${buyControls(i)}</div>
+        </article>`).join("")}
+    </section>`).join("");
+}
+
+// Cart
+function change(id, d) {
+  const q = (cart[id] || 0) + d;
+  if (q <= 0) delete cart[id]; else cart[id] = q;
+  store.set("ch-cart", JSON.stringify(cart));
+  update(true);
+}
+function totals() {
+  let n = 0, t = 0;
+  for (const id in cart) { const it = ITEMS.find(i => i.id == id); if (it) { n += cart[id]; t += cart[id] * it.price; } }
+  return { n, t };
+}
+function update(bump) {
+  const { n, t } = totals();
+  renderMenu();
+  renderLines();
+  $("barCount").textContent = n + (n === 1 ? " item" : " items");
+  $("barTotal").textContent = money(t);
+  $("total").textContent = money(t);
+  $("order").disabled = !n;
+  $("bar").classList.toggle("show", n > 0);
+  if (!n) closeDrawer();
+  if (bump && n) { $("bar").classList.remove("bump"); void $("bar").offsetWidth; $("bar").classList.add("bump"); }
+}
+function renderLines() {
+  const ids = Object.keys(cart).filter(id => ITEMS.some(i => i.id == id));
+  $("lines").innerHTML = ids.length ? ids.map(id => {
+    const i = ITEMS.find(x => x.id == id);
+    return `<div class="line">
+      <div><div>${i.name}</div><small style="color:var(--muted)">${money(i.price * cart[id])}</small></div>
+      <div class="stepper"><button data-act="dec" data-id="${id}" aria-label="Remove one ${i.name}">−</button><span>${cart[id]}</span><button data-act="inc" data-id="${id}" aria-label="Add one ${i.name}">+</button></div>
+    </div>`;
+  }).join("") : `<p class="empty">Your order is empty.</p>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]");
+  if (b) change(+b.dataset.id, b.dataset.act === "inc" ? 1 : -1);
+});
+
+// Drawer
+function openDrawer() { $("drawer").classList.add("open"); $("scrim").classList.add("open"); $("drawer").setAttribute("aria-hidden", "false"); }
+function closeDrawer() { $("drawer").classList.remove("open"); $("scrim").classList.remove("open"); $("drawer").setAttribute("aria-hidden", "true"); }
+$("bar").onclick = openDrawer;
+$("close").onclick = closeDrawer;
+$("scrim").onclick = closeDrawer;
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+$("clear").onclick = () => { cart = {}; store.set("ch-cart", "{}"); update(); };
+$("order").onclick = () => {
+  const { t } = totals();
+  $("lines").innerHTML = `<div class="done"><h3>Order placed</h3><p>${money(t)} due at the counter. We’ll call your name.</p></div>`;
+  cart = {}; store.set("ch-cart", "{}");
+  $("order").disabled = true;
+  $("bar").classList.remove("show");
+  renderMenu();
+  setTimeout(closeDrawer, 2500);
+};
+
+renderTabs();
+update();
+</script>
+</body>
+</html>

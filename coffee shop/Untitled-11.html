@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brew & Bean Coffee House | Menu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f0eb;
+            color: #3e2723;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4a3b32, #8b5a3c);
+            color: white;
+            text-align: center;
+            padding: 60px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .logo {
+            font-size: 3em;
+            margin-bottom: 10px;
+            z-index: 1;
+            position: relative;
+        }
+
+        .tagline {
+            font-size: 1.3em;
+            opacity: 0.9;
+            z-index: 1;
+            position: relative;
+            margin-top: 10px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .menu-section {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(78, 39, 35, 0.1);
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .section-header {
+            background: linear-gradient(135deg, #6f4e37, #8b6c5a);
+            color: white;
+            padding: 20px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .price-indicator {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 25px;
+        }
+
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 20px;
+            border-bottom: 1px dashed #eee3d9;
+            transition: all 0.3s ease;
+        }
+
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .menu-item:hover {
+            background: linear-gradient(90deg, rgba(78, 39, 35, 0.02) 0%, transparent 100%);
+        }
+
+        .item-name {
+            font-weight: 600;
+            font-size: 1.1em;
+            color: #5d4037;
+            flex: 1;
+            padding-right: 15px;
+        }
+
+        .item-desc {
+            font-size: 0.85em;
+            color: #8a6e60;
+            margin-top: 4px;
+            display: block;
+        }
+
+        .item-price {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #8b6c5a;
+            white-space: nowrap;
+        }
+
+        .item-name.popular::after {
+            content: '⭐';
+            margin-left: 8px;
+        }
+
+        .item-name.new::before {
+            content: 'NEW ✨';
+            display: block;
+            font-size: 0.8em;
+            color: #7cb342;
+            margin-top: -4px;
+            margin-bottom: 2px;
+        }
+
+        .special-item {
+            background: linear-gradient(135deg, #fff8e1 0%, white 100%);
+            border-left: 4px solid #ff9800;
+        }
+
+        .item-name.special::before {
+            content: '♨';
+            color: #e65100;
+            margin-right: 8px;
+            font-size: 1.2em;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #3e2723, #4a3b32);
+            color: #d7ccc8;
+            text-align: center;
+            padding: 40px 20px;
+            margin-top: 40px;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .footer a {
+            color: #d7ccc8;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer a:hover {
+            color: white;
+        }
+
+        @media (max-width: 600px) {
+            .section-title {
+                font-size: 1.4em;
+            }
+
+            .menu-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .item-name {
+                padding-right: 0;
+            }
+
+            .item-price {
+                align-self: flex-end;
+            }
+
+            .header {
+                padding: 40px 20px;
+            }
+
+            .logo {
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">☕ Brew & Bean</div>
+        <div class="tagline">Where every cup tells a story</div>
+    </div>
+
+    <div class="container">
+        <!-- COFFEE SECTION -->
+        <div class="menu-section">
+            <div class="section-header">
+                <h2 class="section-title">☕

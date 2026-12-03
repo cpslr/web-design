@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee Shop Menu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            padding: 30px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-style: italic;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .search-box input {
+            width: 100%;
+            max-width: 400px;
+            padding: 12px 20px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102,126,234,0.3);
+        }
+
+        .categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .category-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .category-btn:hover, .category-btn.active {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .menu-item {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .item-icon {
+            font-size: 40px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .item-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .item-description {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .item-price {
+            font-size: 20px;
+            font-weight: bold;
+            color: #667eea;
+            text-align: center;
+        }
+
+        .badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .badge.popular { background: #ff6b6b; }
+        .badge.new { background: #4ecdc4; }
+        .badge.vegan { background: #95e1d3; }
+
+        .order-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .order-modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .order-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .order-item.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .order-total {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .checkout-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .checkout-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(102,126,234,0.4);
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 2em; }
+            .menu-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>☕ Coffee Haven</h1>
+            <p class="subtitle">Best Coffee in Town - Order Online Now!</p>
+        </header>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 Search for your favorite coffee..." onkeyup="filterMenu()">
+        </div>
+
+        <div class="categories">
+            <button class="category-btn active" onclick="filterCategory('all')">All Items</button>
+            <button class="category-btn" onclick="filterCategory('coffee')">☕ Coffee</button>
+            <button class="category-btn" onclick="filterCategory('tea')">🍵 Tea</button>
+            <button class="category-btn" onclick="filterCategory('pastries')">🥐 Pastries</button>
+            <button class="category-btn" onclick="filterCategory('breakfast')">🥞 Breakfast</button>
+        </div>
+
+        <div class="menu-grid" id="menuContainer">
+            <!-- Menu items will be loaded here -->
+        </div>
+    </div>
+
+    <!-- Order Modal -->
+    <div class="order-modal" id="orderModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h2 style="color: #333; margin-bottom: 20px;">Your Order</h2>
+            <div id="orderItems"></div>
+            <div class="order-total">Total: <span id="totalPrice">$0.00</span></div>
+            <button class="checkout-btn" onclick="checkout()">🛒 Checkout</button>
+        </div>
+    </div>
+
+    <script>
+        // Menu items data
+        const menuItems = [
+            { id: 1, name: "Espresso", category: "coffee", price: 3.50, icon: "☕", desc: "Rich and bold single shot espresso" },
+            { id: 2, name: "Cappuccino", category: "coffee", price: 4.50, icon: "☕", desc: "Espresso with steamed milk foam", badge: "popular" },
+            { id: 3, name: "Latte", category: "coffee", price: 4.75, icon: "☕", desc: "Smooth espresso with creamy milk", badge: "new" },
+            { id: 4, name: "Americano", category: "coffee", price: 3.25, icon: "☕", desc: "Diluted espresso for a milder taste" },
+            { id: 5, name: "Mocha", category: "coffee", price: 5.00, icon: "🍫", desc: "Espresso with chocolate and milk", badge: "popular" },
+            { id: 6, name: "Cold Brew", category: "coffee", price: 4.25, icon: "🧊", desc: "Smooth cold brew concentrate", badge: "vegan" },
+            { id: 7, name: "Hot Chocolate", category: "coffee", price: 4.00, icon: "🍫", desc: "Rich hot chocolate with whipped cream" },
+            
+            { id: 8, name: "Green Tea", category: "tea", price: 3.50, icon: "🍵", desc: "Organic premium green tea" },
+            { id: 9, name: "Chai Latte", category: "tea", price: 4.50, icon: "🧋", desc: "Spiced chai with steamed milk", badge: "popular" },
+            { id: 10, name: "Matcha Latte", category: "tea", price: 5.00, icon: "🍵", desc: "Premium ceremonial grade matcha" },
+            { id: 11, name: "Earl Grey", category: "tea", price: 3.25, icon: "🍃", desc: "Classic bergamot infused black tea" },
+            
+            { id: 12, name: "Croissant", category: "pastries", price: 3.50, icon: "🥐", desc: "Buttery French croissant" },
+            { id: 13, name: "Muffin", category: "pastries", price: 3.75, icon: "🧁", desc: "Fresh blueberry muffin", badge: "popular" },
+            { id: 14, name: "Bagel", category: "pastries", price: 2.50, icon: "🥯", desc: "Toasted with cream cheese options" },
+            { id: 15, name: "Donut", category: "pastries", price: 2.75, icon: "🍩", desc: "Glazed chocolate donut" },
+            
+            { id: 16, name: "Pancakes", category: "breakfast", price: 7.50, icon: "🥞", desc: "Fluffy pancakes with syrup & berries", badge: "popular" },
+            { id: 17, name: "French Toast", category: "breakfast", price: 6.50, icon: "🍞", desc: "Golden crispy French toast" },
+            { id: 18, name: "Omelette", category: "breakfast", price: 8.50, icon: "🍳", desc: "Fresh vegetable omelette", badge: "vegan" },
+            { id: 19, name: "Avocado Toast", category: "breakfast", price: 7.00, icon: "🥑", desc: "Toasted bread with avocado & egg" }
+        ];
+
+        const menuContainer = document.getElementById('menuContainer');
+        let cart = [];
+
+        // Render menu items
+        function renderMenu(items) {
+            menuContainer.innerHTML = items.map(item => `
+                <div class="menu-item" onclick="addToCart(${item.id})">
+                    ${item.badge ? `<span class="badge ${item.badge}">${item.badge.toUpperCase()}</span>` : ''}
+                    <div class="item-icon">${item.icon}</div>
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-description">${item.desc}</div>
+                    <div class="item-price">$${item.price.toFixed(2)}</div>
+                </div>
+            `).join('');
+        }
+
+        // Filter by category
+        function filterCategory(category) {
+            // Update active button
+            document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (category === 'all') {
+                renderMenu(menuItems);
+            } else {
+                renderMenu(menuItems.filter(item => item.category === category));
+            }
+        }
+
+        // Filter by search
+        function filterMenu() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            if (!query) {
+                renderMenu(menuItems);
+                return;
+            }
+            const filtered = menuItems.filter(item => 
+                item.name.toLowerCase().includes(query) || 
+                item.desc.toLowerCase().includes(query)
+            );
+            renderMenu(filtered);
+        }
+
+        // Add to cart
+        function addToCart(id) {
+            const item = menuItems.find(i => i.id === id);
+            const existingItem = cart.find(c => c.id === id);
+            
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ ...item, quantity: 1 });
+            }
+
+            // Update cart display in modal
+            updateCartDisplay();
+        }
+
+        // Update cart display
+        function updateCartDisplay() {
+            const orderItems = document.getElementById('orderItems');
+            let total = 0;
+            
+            orderItems.innerHTML = cart.map(item => {
+                const subtotal = item.price * item.quantity;
+                total += subtotal;
+                return `
+                    <div class="order-item show">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>${item.name} x${item.quantity}</span>
+                            <span>$${subtotal.toFixed(2)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('totalPrice').textContent = `$${total.toFixed(2)}`;
+        }
+
+        // Open modal when item is clicked (added via cart update)
+        function openModal() {
+            if (cart.length > 0) {
+                document.getElementById('orderModal').classList.add('active');
+                updateCartDisplay();
+            }
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('orderModal').classList.remove('active');
+            cart = [];
+        }
+
+        // Checkout
+        function checkout() {
+            if (cart.length === 0) return;
+            
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            alert(`✅ Order placed successfully!\n\nTotal: $${total.toFixed(2)}\nThank you for ordering from Coffee Haven!`);
+            closeModal();
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('orderModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // Render all items initially
+        renderMenu(menuItems);
+    </script>
+</body>
+</html>

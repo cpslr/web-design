@@ -1,0 +1,42 @@
+/* Coffee Shop - Animations */
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.menu-item {
+    animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes cartBounce {
+    0%, 100% { transform: translateY(0); }
+    25% { transform: translateY(-10px); }
+    75% { transform: translateY(-5px); }
+}
+
+.floating-cart.bouncing {
+    animation: cartBounce 0.6s ease infinite;
+}
+
+@keyframes shimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+}
+
+.tab.active {
+    animation: shimmer 2s ease-in-out;
+}
+
+.menu-item.added {
+    transform: scale(1.05);
+    box-shadow: 0 8px 30px rgba(107, 142, 35, 0.4);
+}
+
+.hero-section button:hover {
+    animation: cartBounce 0.5s ease;
+}
+
+.fade-in {
+    animation: fadeIn 1s ease-out;
+}

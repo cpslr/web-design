@@ -1,0 +1,51 @@
+  }
+  .tab:hover { color: var(--ink); }
+  .tab[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  /* Items */
+  .group { margin-top: 2.5rem; }
+  .group h2 {
+    font-family: Georgia, "Iowan Old Style", serif;
+    font-weight: 400; font-size: 1.6rem; letter-spacing: -0.01em;
+    margin-bottom: .5rem;
+  }
+  .item {
+    display: grid; grid-template-columns: 76px 1fr auto; gap: .2rem 1.1rem;
+    align-items: center;
+    padding: 1.1rem 0; border-bottom: 1px solid var(--line);
+  }
+  .thumb {
+    grid-column: 1; grid-row: 1 / span 2;
+    width: 76px; height: 76px; border-radius: 14px;
+    background: var(--tint); overflow: hidden; position: relative;
+  }
+  .thumb svg, .thumb img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .thumb img { position: absolute; inset: 0; }
+  .item h3 { grid-column: 2; font-size: 1.05rem; font-weight: 500; display: flex; gap: .6rem; align-items: center; }
+  .badge {
+    font-size: .7rem; padding: .1rem .5rem; border-radius: 999px;
+    background: var(--tint); color: var(--ink); font-weight: 400;
+  }
+  .desc { grid-column: 2; color: var(--muted); font-size: .88rem; max-width: 44ch; }
+  .buy { grid-column: 3; grid-row: 1 / span 2; display: flex; align-items: center; gap: .9rem; }
+  .price { font-variant-numeric: tabular-nums; }
+  .add {
+    width: 2.25rem; height: 2.25rem; border-radius: 50%;
+    border: 1px solid var(--ink); font-size: 1.15rem; line-height: 1;
+    transition: background .2s, color .2s, transform .15s;
+  }
+  .add:hover { background: var(--ink); color: var(--bg); }
+  .add:active { transform: scale(.9); }
+  .stepper {
+    display: flex; align-items: center; gap: .6rem;
+    background: var(--accent); color: var(--accent-ink);
+    border-radius: 999px; padding: .2rem;
+  }
+  .stepper button {
+    width: 1.9rem; height: 1.9rem; border-radius: 50%; font-size: 1.1rem;
+  }
+  .stepper button:hover { background: rgba(255,255,255,.18); }
+  .stepper span { min-width: 1ch; text-align: center; font-variant-numeric: tabular-nums; }
+  .empty { padding: 3rem 0; color: var(--muted); }
+
+<style>

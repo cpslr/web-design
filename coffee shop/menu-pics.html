@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coffee Haven – Menu</title>
+<style>
+  :root {
+    --bg: #f4f5f2;
+    --surface: #ffffff;
+    --ink: #14181c;
+    --muted: #6b726f;
+    --line: #dfe2dd;
+    --accent: #2f4bff;
+    --accent-ink: #ffffff;
+    --tint: #e9e2d6;
+  }
+  :root[data-theme="dark"] {
+    --bg: #101214;
+    --surface: #181b1e;
+    --ink: #eceee9;
+    --muted: #8b928e;
+    --line: #2a2f33;
+    --accent: #7d8fff;
+    --accent-ink: #0b0d14;
+    --tint: #2b2822;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    padding: 0 1.5rem 8rem;
+    transition: background .3s, color .3s;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  main { max-width: 680px; margin: 0 auto; }
+
+  /* Top bar */
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 0; }
+  .brand { font-family: Georgia, "Iowan Old Style", serif; font-size: 1.15rem; }
+  .theme {
+    width: 2.25rem; height: 2.25rem; border-radius: 50%;
+    border: 1px solid var(--line); display: grid; place-items: center;
+  }
+
+  /* Hero */
+  .hero { padding: 3.5rem 0 2.5rem; }
+  .hero h1 {
+    font-family: Georgia, "Iowan Old Style", serif;
+    font-weight: 400;
+    font-size: clamp(2.6rem, 9vw, 4.6rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .hero p { color: var(--muted); margin-top: 1rem; max-width: 34ch; }
+
+  /* Controls */
+  .controls {
+    position: sticky; top: 0; z-index: 5;
+    background: var(--bg);
+    padding: .9rem 0;
+    border-bottom: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: .75rem;
+  }
+  .search {
+    width: 100%; padding: .7rem 1rem;
+    background: var(--surface); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 999px;
+    font: inherit; font-size: .95rem;
+  }
+  .search::placeholder { color: var(--muted); }
+  .tabs { display: flex; gap: .5rem; overflow-x: auto; scrollbar-width: none; }
+  .tab {
+    padding: .4rem 1rem; border-radius: 999px; white-space: nowrap;
+    border: 1px solid var(--line); font-size: .9rem; color: var(--muted);
+    transition: all .2s;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  /* Items */
+  .group { margin-top: 2.5rem; }
+  .group h2 {
+    font-family: Georgia, "Iowan Old Style", serif;
+    font-weight: 400; font-size: 1.6rem; letter-spacing: -0.01em;
+    margin-bottom: .5rem;
+  }
+  .item {
+    display: grid; grid-template-columns: 76px 1fr auto; gap: .2rem 1.1rem;
+    align-items: center;
+    padding: 1.1rem 0; border-bottom: 1px solid var(--line);
+  }
+  .thumb {
+    grid-column: 1; grid-row: 1 / span 2;
+    width: 76px; height: 76px; border-radius: 14px;
+    background: var(--tint); overflow: hidden; position: relative;
+  }
+  .thumb svg, .thumb img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .thumb img { position: absolute; inset: 0; }
+  .item h3 { grid-column: 2; font-size: 1.05rem; font-weight: 500; display: flex; gap: .6rem; align-items: center; }
+  .badge {
+    font-size: .7rem; padding: .1rem .5rem; border-radius: 999px;
+    background: var(--tint); color: var(--ink); font-weight: 400;
+  }
+  .desc { grid-column: 2; color: var(--muted); font-size: .88rem; max-width: 44ch; }
+  .buy { grid-column: 3; grid-row: 1 / span 2; display: flex; align-items: center; gap: .9rem; }
+  .price { font-variant-numeric: tabular-nums; }
+  .add {
+    width: 2.25rem; height: 2.25rem; border-radius: 50%;
+    border: 1px solid var(--ink); font-size: 1.15rem; line-height: 1;
+    transition: background .2s, color .2s, transform .15s;
+  }
+  .add:hover { background: var(--ink); color: var(--bg); }
+  .add:active { transform: scale(.9); }
+  .stepper {
+    display: flex; align-items: center; gap: .6rem;
+    background: var(--accent); color: var(--accent-ink);
+    border-radius: 999px; padding: .2rem;
+  }
+  .stepper button {
+    width: 1.9rem; height: 1.9rem; border-radius: 50%; font-size: 1.1rem;
+  }
+  .stepper button:hover { background: rgba(255,255,255,.18); }
+  .stepper span { min-width: 1ch; text-align: center; font-variant-numeric: tabular-nums; }
+  .empty { padding: 3rem 0; color: var(--muted); }
+
+  /* Cart bar */
+  .bar {
+    position: fixed; left: 50%; bottom: 1.25rem;
+    transform: translate(-50%, 160%);
+    width: min(calc(100% - 3rem), 560px);
+    display: flex; justify-content: space-between; align-items: center;
+    padding: .9rem 1.25rem; border-radius: 999px;
+    background: var(--accent); color: var(--accent-ink);
+    transition: transform .4s cubic-bezier(.2,.8,.2,1);
+    z-index: 10;
+  }
+  .bar.show { transform: translate(-50%, 0); }
+  .bar.bump { animation: bump .3s; }
+  @keyframes bump { 50% { transform: translate(-50%, -6px); } }
+  .bar strong { font-variant-numeric: tabular-nums; }
+
+  /* Drawer */
+  .scrim {
+    position: fixed; inset: 0; background: rgba(0,0,0,.4);
+    opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 20;
+  }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; right: 0; top: 0; bottom: 0; width: min(100%, 400px);
+    background: var(--surface); z-index: 30;
+    transform: translateX(100%); transition: transform .35s cubic-bezier(.2,.8,.2,1);
+    display: flex; flex-direction: column; padding: 1.5rem;
+  }
+  .drawer.open { transform: none; }
+  .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  .drawer-head h2 { font-family: Georgia, serif; font-weight: 400; font-size: 1.5rem; }
+  .lines { flex: 1; overflow-y: auto; }
+  .line {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: .8rem 0; border-bottom: 1px solid var(--line); gap: 1rem;
+  }
+  .line .stepper { background: var(--tint); color: var(--ink); }
+  .line .stepper button:hover { background: var(--line); }
+  .total { display: flex; justify-content: space-between; font-size: 1.15rem; padding: 1.25rem 0 1rem; }
+  .order {
+    width: 100%; padding: .95rem; border-radius: 999px;
+    background: var(--accent); color: var(--accent-ink); font-weight: 500;
+  }
+  .order:disabled { opacity: .4; cursor: default; }
+  .clear { margin-top: .75rem; color: var(--muted); font-size: .85rem; align-self: center; }
+  .done { text-align: center; padding: 3rem 0; }
+  .done h3 { font-family: Georgia, serif; font-weight: 400; font-size: 1.6rem; margin-bottom: .5rem; }
+
+  @media (max-width: 520px) {
+    .item { grid-template-columns: 64px 1fr; }
+    .thumb { width: 64px; height: 64px; }
+    .buy { grid-column: 2; grid-row: auto; justify-content: space-between; margin-top: .5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <span class="brand">Coffee Haven</span>
+    <button class="theme" id="theme" aria-label="Toggle dark mode">◐</button>
+  </div>
+
+  <section class="hero">
+    <h1>Good coffee,<br>no fuss.</h1>
+    <p>Pick what you like, tap to add, and we’ll have it ready at the counter.</p>
+  </section>
+
+  <div class="controls">
+    <input class="search" id="search" type="search" placeholder="Search the menu" aria-label="Search the menu">
+    <div class="tabs" id="tabs" role="group" aria-label="Categories"></div>
+  </div>
+
+  <div id="menu"></div>
+</main>
+
+<button class="bar" id="bar" aria-label="Open order">
+  <span id="barCount">0 items</span>
+  <strong id="barTotal">$0.00</strong>
+</button>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Your order" aria-hidden="true">
+  <div class="drawer-head">
+    <h2>Your order</h2>
+    <button id="close" aria-label="Close order">✕</button>
+  </div>
+  <div class="lines" id="lines"></div>
+  <div class="total"><span>Total</span><strong id="total">$0.00</strong></div>
+  <button class="order" id="order">Place order</button>
+  <button class="clear" id="clear">Clear order</button>
+</aside>
+
+<script>
+const ITEMS = [
+  { id: 1,  cat: "Espresso", name: "Espresso",       price: 3.00, desc: "Double shot, syrupy and bright." },
+  { id: 2,  cat: "Espresso", name: "Americano",      price: 3.50, desc: "Espresso lengthened with hot water." },
+  { id: 3,  cat: "Espresso", name: "Cortado",        price: 4.00, desc: "Equal parts espresso and warm milk.", tag: "Popular" },
+  { id: 4,  cat: "Espresso", name: "Flat white",     price: 4.50, desc: "Velvety microfoam over a double shot." },
+  { id: 5,  cat: "Espresso", name: "Cappuccino",     price: 4.50, desc: "Espresso, steamed milk, thick foam." },
+  { id: 6,  cat: "Espresso", name: "Latte",          price: 5.00, desc: "Smooth and mellow. Add vanilla or caramel." },
+  { id: 7,  cat: "Cold",     name: "Cold brew",      price: 4.50, desc: "Steeped 18 hours, served over ice.", tag: "Popular" },
+  { id: 8,  cat: "Cold",     name: "Iced latte",     price: 5.00, desc: "Espresso and cold milk over ice." },
+  { id: 9,  cat: "Cold",     name: "Iced americano", price: 4.00, desc: "Crisp and clean, no milk." },
+  { id: 10, cat: "Cold",     name: "Tonic espresso", price: 5.00, desc: "Espresso poured over sparkling tonic.", tag: "New" },
+  { id: 11, cat: "Pastries", name: "Butter croissant",  price: 3.50, desc: "Baked every morning. Flaky and golden." },
+  { id: 12, cat: "Pastries", name: "Almond croissant",  price: 4.00, desc: "Filled with frangipane, dusted with sugar." },
+  { id: 13, cat: "Pastries", name: "Cinnamon roll",     price: 4.00, desc: "Soft, warm, with cream cheese glaze." },
+  { id: 14, cat: "Pastries", name: "Blueberry muffin",  price: 3.50, desc: "Loaded with berries, crisp on top." }
+];
+
+// ---------- Illustrations (inline SVG, no external files) ----------
+// To use real photos instead, add an entry: IMG[3] = "photos/cortado.jpg";
+// The drawn illustration stays as the fallback if the photo fails to load.
+const IMG = {};
+
+const cupSvg = ({ h, liquid, foam }) => {
+  const T = 58 - h;
+  return `<ellipse cx="40" cy="62" rx="30" ry="6" fill="#f4f1ea" stroke="#d9d3c7"/>
+  <path d="M60 ${T + 5} C71 ${T + 5} 71 ${T + 17} 58 ${T + 17}" fill="none" stroke="#d9d3c7" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M22 ${T} H58 C58 ${T + h * .85} 52 58 40 58 C28 58 22 ${T + h * .85} 22 ${T} Z" fill="#fbfaf7" stroke="#d9d3c7"/>
+  <ellipse cx="40" cy="${T}" rx="18" ry="4" fill="${liquid}"/>
+  ${foam ? `<ellipse cx="40" cy="${T}" rx="15" ry="3" fill="${foam}"/><path d="M33 ${T} q7 -2.5 14 0" stroke="${liquid}" stroke-width="1" fill="none" opacity=".5"/>` : ""}`;
+};
+
+const glassSvg = (id, top, bottom, straw = "#2f4bff") => `
+  <defs><clipPath id="g${id}"><path d="M25 19 H55 L51.5 66 H28.5 Z"/></clipPath></defs>
+  <g clip-path="url(#g${id})">
+    <rect x="20" y="30" width="40" height="14" fill="${top}"/>
+    <rect x="20" y="44" width="40" height="26" fill="${bottom}"/>
+    <rect x="29" y="33" width="10" height="10" rx="2" fill="#fff" opacity=".55" transform="rotate(-12 34 38)"/>
+    <rect x="41" y="40" width="10" height="10" rx="2" fill="#fff" opacity=".5" transform="rotate(14 46 45)"/>
+    <rect x="31" y="50" width="10" height="10" rx="2" fill="#fff" opacity=".45" transform="rotate(8 36 55)"/>
+  </g>
+  <path d="M24 18 H56 L52 67 Q52 69 50 69 H30 Q28 69 28 67 Z" fill="#fff" fill-opacity=".18" stroke="#b9b3a6" stroke-width="1.5"/>
+  <path d="M47 8 L41 58" stroke="${straw}" stroke-width="3" stroke-linecap="round"/>`;
+
+const croissantSvg = (c1, c2, extra = "") => {
+  const seg = (x, y, rx, ry, r) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${r} ${x} ${y})" fill="${c1}" stroke="${c2}" stroke-width="1.5"/>`;
+  return `${seg(15, 55, 9, 6, -55)}${seg(65, 55, 9, 6, 55)}${seg(24, 44, 11, 8, -32)}${seg(56, 44, 11, 8, 32)}${seg(40, 38, 13, 11, 0)}
+  <path d="M30 34 q10 -6 20 0 M22 46 q4 -5 10 -6 M58 46 q-4 -5 -10 -6" stroke="${c2}" stroke-width="1.2" fill="none" opacity=".6"/>${extra}`;
+};
+
+const rollSvg = () => `
+  <circle cx="40" cy="44" r="26" fill="#e3a869" stroke="#c07c3c" stroke-width="1.5"/>
+  <path d="M40 44 m-4 0 a4 4 0 1 1 8 0 a8 8 0 1 1 -16 0 a12 12 0 1 1 24 0 a16 16 0 1 1 -32 0" fill="none" stroke="#b8702a" stroke-width="2.2"/>
+  <path d="M20 40 Q28 28 42 34 T62 36 Q66 46 56 52 T30 56 Q16 54 20 40 Z" fill="#fff" opacity=".8"/>`;
+
+const muffinSvg = () => `
+  <path d="M17 46 C14 26 30 17 40 17 C50 17 66 26 63 46 Z" fill="#c98a4b" stroke="#a96f35" stroke-width="1.5"/>
+  <circle cx="30" cy="30" r="3.2" fill="#3b4a8f"/><circle cx="46" cy="26" r="3.2" fill="#3b4a8f"/>
+  <circle cx="52" cy="38" r="3.2" fill="#3b4a8f"/><circle cx="36" cy="39" r="3.2" fill="#3b4a8f"/>
+  <path d="M21 46 H59 L54.5 68 H25.5 Z" fill="#ebe4d6" stroke="#cfc6b3" stroke-width="1.5"/>
+  <path d="M30 47 L31 67 M40 47 V67 M50 47 L49 67" stroke="#cfc6b3" stroke-width="1.2"/>`;
+
+const ART = {
+  1:  () => cupSvg({ h: 14, liquid: "#2b1810", foam: "#a8693a" }),
+  2:  () => cupSvg({ h: 22, liquid: "#3a2216" }),
+  3:  () => cupSvg({ h: 17, liquid: "#5a3820", foam: "#d9b98f" }),
+  4:  () => cupSvg({ h: 21, liquid: "#5a3820", foam: "#ecd9bb" }),
+  5:  () => cupSvg({ h: 25, liquid: "#8a5a36", foam: "#f4ead8" }),
+  6:  () => cupSvg({ h: 29, liquid: "#b98a5e", foam: "#f0e2c9" }),
+  7:  () => glassSvg(7, "#2b1810", "#3a2216"),
+  8:  () => glassSvg(8, "#f0e2c9", "#c9a37a"),
+  9:  () => glassSvg(9, "#4a2f1d", "#6b4a33"),
+  10: () => glassSvg(10, "#2b1810", "#dbe8e6"),
+  11: () => croissantSvg("#dc9a43", "#b8702a"),
+  12: () => croissantSvg("#cf8738", "#a8631f", `<g fill="#fff" opacity=".9"><ellipse cx="34" cy="34" rx="3" ry="1.4" transform="rotate(-20 34 34)"/><ellipse cx="44" cy="32" rx="3" ry="1.4" transform="rotate(15 44 32)"/><ellipse cx="40" cy="42" rx="3" ry="1.4"/><circle cx="24" cy="42" r="1"/><circle cx="57" cy="43" r="1"/></g>`),
+  13: rollSvg,
+  14: muffinSvg
+};
+const thumb = i => `<div class="thumb"><svg viewBox="0 0 80 80" role="img" aria-label="${i.name}">${(ART[i.id] || (() => ""))()}</svg>${IMG[i.id] ? `<img src="${IMG[i.id]}" alt="${i.name}" loading="lazy" onerror="this.remove()">` : ""}</div>`;
+
+const CATS = ["All", ...new Set(ITEMS.map(i => i.cat))];
+
+const $ = id => document.getElementById(id);
+const money = n => "$" + n.toFixed(2);
+let cart = {};
+let cat = "All";
+let query = "";
+
+// Safe storage (may be unavailable)
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} }
+};
+try { cart = JSON.parse(store.get("ch-cart") || "{}") || {}; } catch { cart = {}; }
+
+// Theme
+const root = document.documentElement;
+const savedTheme = store.get("ch-theme");
+if (savedTheme) root.dataset.theme = savedTheme;
+else if (matchMedia("(prefers-color-scheme: dark)").matches) root.dataset.theme = "dark";
+$("theme").onclick = () => {
+  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  store.set("ch-theme", root.dataset.theme);
+};
+
+// Tabs
+function renderTabs() {
+  $("tabs").innerHTML = CATS.map(c =>
+    `<button class="tab" data-cat="${c}" aria-pressed="${c === cat}">${c}</button>`).join("");
+}
+$("tabs").onclick = e => {
+  const b = e.target.closest(".tab");
+  if (!b) return;
+  cat = b.dataset.cat;
+  renderTabs();
+  renderMenu();
+};
+$("search").oninput = e => { query = e.target.value.trim().toLowerCase(); renderMenu(); };
+
+// Menu
+function buyControls(i) {
+  const q = cart[i.id] || 0;
+  return q
+    ? `<div class="stepper"><button data-act="dec" data-id="${i.id}" aria-label="Remove one ${i.name}">−</button><span>${q}</span><button data-act="inc" data-id="${i.id}" aria-label="Add one ${i.name}">+</button></div>`
+    : `<button class="add" data-act="inc" data-id="${i.id}" aria-label="Add ${i.name}">+</button>`;
+}
+function renderMenu() {
+  const list = ITEMS.filter(i =>
+    (cat === "All" || i.cat === cat) &&
+    (!query || (i.name + " " + i.desc).toLowerCase().includes(query)));
+  if (!list.length) { $("menu").innerHTML = `<p class="empty">Nothing matches “${query.replace(/[<>&]/g, "")}”. Try another word.</p>`; return; }
+  const groups = [...new Set(list.map(i => i.cat))];
+  $("menu").innerHTML = groups.map(g => `
+    <section class="group">
+      <h2>${g}</h2>
+      ${list.filter(i => i.cat === g).map(i => `
+        <article class="item">
+          ${thumb(i)}
+          <h3>${i.name}${i.tag ? `<span class="badge">${i.tag}</span>` : ""}</h3>
+          <p class="desc">${i.desc}</p>
+          <div class="buy"><span class="price">${money(i.price)}</span>${buyControls(i)}</div>
+        </article>`).join("")}
+    </section>`).join("");
+}
+
+// Cart
+function change(id, d) {
+  const q = (cart[id] || 0) + d;
+  if (q <= 0) delete cart[id]; else cart[id] = q;
+  store.set("ch-cart", JSON.stringify(cart));
+  update(true);
+}
+function totals() {
+  let n = 0, t = 0;
+  for (const id in cart) { const it = ITEMS.find(i => i.id == id); if (it) { n += cart[id]; t += cart[id] * it.price; } }
+  return { n, t };
+}
+function update(bump) {
+  const { n, t } = totals();
+  renderMenu();
+  renderLines();
+  $("barCount").textContent = n + (n === 1 ? " item" : " items");
+  $("barTotal").textContent = money(t);
+  $("total").textContent = money(t);
+  $("order").disabled = !n;
+  $("bar").classList.toggle("show", n > 0);
+  if (!n) closeDrawer();
+  if (bump && n) { $("bar").classList.remove("bump"); void $("bar").offsetWidth; $("bar").classList.add("bump"); }
+}
+function renderLines() {
+  const ids = Object.keys(cart).filter(id => ITEMS.some(i => i.id == id));
+  $("lines").innerHTML = ids.length ? ids.map(id => {
+    const i = ITEMS.find(x => x.id == id);
+    return `<div class="line">
+      <div><div>${i.name}</div><small style="color:var(--muted)">${money(i.price * cart[id])}</small></div>
+      <div class="stepper"><button data-act="dec" data-id="${id}" aria-label="Remove one ${i.name}">−</button><span>${cart[id]}</span><button data-act="inc" data-id="${id}" aria-label="Add one ${i.name}">+</button></div>
+    </div>`;
+  }).join("") : `<p class="empty">Your order is empty.</p>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]");
+  if (b) change(+b.dataset.id, b.dataset.act === "inc" ? 1 : -1);
+});
+
+// Drawer
+function openDrawer() { $("drawer").classList.add("open"); $("scrim").classList.add("open"); $("drawer").setAttribute("aria-hidden", "false"); }
+function closeDrawer() { $("drawer").classList.remove("open"); $("scrim").classList.remove("open"); $("drawer").setAttribute("aria-hidden", "true"); }
+$("bar").onclick = openDrawer;
+$("close").onclick = closeDrawer;
+$("scrim").onclick = closeDrawer;
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+$("clear").onclick = () => { cart = {}; store.set("ch-cart", "{}"); update(); };
+$("order").onclick = () => {
+  const { t } = totals();
+  $("lines").innerHTML = `<div class="done"><h3>Order placed</h3><p>${money(t)} due at the counter. We’ll call your name.</p></div>`;
+  cart = {}; store.set("ch-cart", "{}");
+  $("order").disabled = true;
+  $("bar").classList.remove("show");
+  renderMenu();
+  setTimeout(closeDrawer, 2500);
+};
+
+renderTabs();
+update();
+</script>
+</body>
+</html>
